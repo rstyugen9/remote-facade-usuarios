@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<title>Diagrama de secuencia - Consultar perfil completo mediante Remote Facade</title>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#333" stroke-width="1.5"/></marker></defs>
+<rect width="1120" height="640" fill="#fff"/>
+<text x="560" y="26" text-anchor="middle" font-size="18" font-weight="bold">Caso de uso: consultar perfil completo (Remote Facade)</text>
+<rect x="25.0" y="45" width="130" height="34" fill="#e8f0fe" stroke="#333"/>
+<text x="90" y="67" text-anchor="middle" font-weight="bold">ClienteUsuarios</text>
+<line x1="90" y1="79" x2="90" y2="610" stroke="#888" stroke-dasharray="5,4"/>
+<rect x="208.39999999999998" y="45" width="243.20000000000002" height="34" fill="#e8f0fe" stroke="#333"/>
+<text x="330" y="67" text-anchor="middle" font-weight="bold">FachadaUsuarios (Remote Facade)</text>
+<line x1="330" y1="79" x2="330" y2="610" stroke="#888" stroke-dasharray="5,4"/>
+<rect x="545.0" y="45" width="130" height="34" fill="#e8f0fe" stroke="#333"/>
+<text x="610" y="67" text-anchor="middle" font-weight="bold">ServicioCuentas</text>
+<line x1="610" y1="79" x2="610" y2="610" stroke="#888" stroke-dasharray="5,4"/>
+<rect x="728.0" y="45" width="164.0" height="34" fill="#e8f0fe" stroke="#333"/>
+<text x="810" y="67" text-anchor="middle" font-weight="bold">ServicioPreferencias</text>
+<line x1="810" y1="79" x2="810" y2="610" stroke="#888" stroke-dasharray="5,4"/>
+<rect x="938.8" y="45" width="142.4" height="34" fill="#e8f0fe" stroke="#333"/>
+<text x="1010" y="67" text-anchor="middle" font-weight="bold">ServicioActividad</text>
+<line x1="1010" y1="79" x2="1010" y2="610" stroke="#888" stroke-dasharray="5,4"/>
+<rect x="324" y="110" width="12" height="360" fill="#fff6dd" stroke="#333"/>
+<line x1="90" y1="110" x2="330" y2="110" stroke="#333" marker-end="url(#f)"/>
+<text x="210.0" y="104" text-anchor="middle" font-size="12">1: consultarPerfilCompleto(1)  — una sola llamada remota</text>
+<line x1="330" y1="150" x2="610" y2="150" stroke="#333" marker-end="url(#f)"/>
+<text x="470.0" y="144" text-anchor="middle" font-size="12">2: buscar(1)  [vía canal: latencia / tiempo máximo]</text>
+<line x1="610" y1="185" x2="330" y2="185" stroke="#333" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<text x="470.0" y="179" text-anchor="middle" font-size="12">3: DatosCuenta</text>
+<line x1="330" y1="230" x2="810" y2="230" stroke="#333" marker-end="url(#f)"/>
+<text x="570.0" y="224" text-anchor="middle" font-size="12">4: obtener(1)  [vía canal]</text>
+<line x1="810" y1="265" x2="330" y2="265" stroke="#333" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<text x="570.0" y="259" text-anchor="middle" font-size="12">5: Preferencias</text>
+<line x1="330" y1="310" x2="1010" y2="310" stroke="#333" marker-end="url(#f)"/>
+<text x="670.0" y="304" text-anchor="middle" font-size="12">6: ultimosAccesos(1)  [vía canal]</text>
+<line x1="1010" y1="345" x2="330" y2="345" stroke="#333" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<text x="670.0" y="339" text-anchor="middle" font-size="12">7: List&lt;String&gt; accesos</text>
+<text x="342" y="385" font-size="12" fill="#555">8: la fachada reúne los datos en un solo PerfilCompletoDto</text>
+<line x1="330" y1="430" x2="90" y2="430" stroke="#333" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<text x="210.0" y="424" text-anchor="middle" font-size="12">9: PerfilCompletoDto (completo = verdadero)</text>
+<rect x="30" y="490" width="1060" height="108" fill="#fff6dd" stroke="#c0392b" stroke-dasharray="6,4"/>
+<text x="560" y="512" text-anchor="middle" font-weight="bold" fill="#c0392b">Alternativas ante fallos o demoras (manejadas por la fachada, invisibles para el cliente)</text>
+<text x="45" y="534">• Preferencias o actividad fallan / superan 250 ms: 1 reintento; si persiste, respuesta parcial con avisos (completo = falso).</text>
+<text x="45" y="554">• Cuentas (crítico) falla tras el reintento: FachadaNoDisponibleException; no se llama a los otros servicios.</text>
+<text x="45" y="574">• Usuario inexistente: error de negocio (UsuarioNoEncontradoException), sin reintentos.</text>
+<text x="45" y="592" font-size="12" fill="#555">1 llamada del cliente = 3 llamadas internas coordinadas por la fachada.</text>
+</svg>

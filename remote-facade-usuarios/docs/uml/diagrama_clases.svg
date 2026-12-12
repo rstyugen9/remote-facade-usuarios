@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <title>Diagrama de clases - Patrón Remote Facade</title>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="abierta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#333" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangulo" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#333" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="660" fill="#fff"/>
+  <text x="550" y="28" text-anchor="middle" font-size="18" font-weight="bold">Patrón Remote Facade: diagrama de clases</text>
+
+  <!-- Cliente -->
+  <rect x="20" y="70" width="250" height="100" fill="#e8f0fe" stroke="#333"/>
+  <text x="145" y="90" text-anchor="middle" font-style="italic" font-size="11">«Cliente»</text>
+  <text x="145" y="108" text-anchor="middle" font-weight="bold">ClienteUsuarios</text>
+  <line x1="20" y1="116" x2="270" y2="116" stroke="#333"/>
+  <text x="30" y="136">- fachada: FachadaUsuarios</text>
+  <text x="30" y="154">+ consultarPerfil(id) / registrar(...)</text>
+
+  <!-- Interfaz fachada -->
+  <rect x="340" y="60" width="330" height="125" fill="#fff6dd" stroke="#333" stroke-width="2"/>
+  <text x="505" y="80" text-anchor="middle" font-style="italic" font-size="11">«interface» «Remote Facade»</text>
+  <text x="505" y="98" text-anchor="middle" font-weight="bold">FachadaUsuarios</text>
+  <line x1="340" y1="106" x2="670" y2="106" stroke="#333"/>
+  <text x="350" y="126">+ consultarPerfilCompleto(id): PerfilCompletoDto</text>
+  <text x="350" y="144">+ registrarUsuario(solicitud):</text>
+  <text x="350" y="160">     ResultadoRegistroDto</text>
+  <text x="350" y="177" font-size="11" fill="#555">(operaciones de grano grueso)</text>
+
+  <!-- DTOs -->
+  <rect x="740" y="70" width="330" height="115" fill="#e6f4ea" stroke="#333"/>
+  <text x="905" y="90" text-anchor="middle" font-style="italic" font-size="11">«DTO» (records)</text>
+  <text x="750" y="112" font-weight="bold">PerfilCompletoDto</text>
+  <text x="750" y="130" font-size="11">nombre, correo, idioma, tema, accesos, completo, avisos</text>
+  <text x="750" y="152" font-weight="bold">SolicitudRegistroDto</text>
+  <text x="750" y="170" font-weight="bold">ResultadoRegistroDto</text>
+
+  <!-- Línea de frontera -->
+  <line x1="20" y1="222" x2="1080" y2="222" stroke="#c0392b" stroke-width="2" stroke-dasharray="9,6"/>
+  <text x="25" y="216" font-size="12" font-weight="bold" fill="#c0392b">▲ Lo que ve el cliente</text>
+  <text x="25" y="240" font-size="12" font-weight="bold" fill="#c0392b">▼ Lo que oculta la fachada (ubicación y detalle)</text>
+
+  <!-- Implementación -->
+  <rect x="340" y="270" width="330" height="140" fill="#fff6dd" stroke="#333"/>
+  <text x="505" y="290" text-anchor="middle" font-style="italic" font-size="11">«Fachada» (coordina, sin lógica de negocio)</text>
+  <text x="505" y="308" text-anchor="middle" font-weight="bold">FachadaUsuariosImpl</text>
+  <line x1="340" y1="316" x2="670" y2="316" stroke="#333"/>
+  <text x="350" y="336">- servicioCuentas / canalCuentas</text>
+  <text x="350" y="352">- servicioPreferencias / canalPreferencias</text>
+  <text x="350" y="368">- servicioActividad / canalActividad</text>
+  <text x="350" y="388">- llamar(canal, op, llamada, reintentos)</text>
+  <text x="350" y="404" font-size="11" fill="#555">política: reintentos, respuesta parcial, compensación</text>
+
+  <!-- Canal -->
+  <rect x="740" y="270" width="330" height="140" fill="#f3e8ff" stroke="#333"/>
+  <text x="905" y="290" text-anchor="middle" font-style="italic" font-size="11">«Componente de prueba» (red simulada)</text>
+  <text x="905" y="308" text-anchor="middle" font-weight="bold">CanalRemotoSimulado</text>
+  <line x1="740" y1="316" x2="1070" y2="316" stroke="#333"/>
+  <text x="750" y="336">- latenciaMs, tiempoMaximoMs</text>
+  <text x="750" y="352">- fallosPendientes, llamadasRealizadas</text>
+  <text x="750" y="372">+ invocar(llamada): T</text>
+  <text x="750" y="388">   lanza ErrorComunicacionException /</text>
+  <text x="750" y="404">   TiempoAgotadoException</text>
+
+  <!-- Servicios -->
+  <rect x="20" y="500" width="320" height="110" fill="#f3f3f3" stroke="#333"/>
+  <text x="180" y="520" text-anchor="middle" font-style="italic" font-size="11">«interface» servicio interno</text>
+  <text x="180" y="538" text-anchor="middle" font-weight="bold">ServicioCuentas</text>
+  <line x1="20" y1="546" x2="340" y2="546" stroke="#333"/>
+  <text x="30" y="566">+ buscar(id): DatosCuenta</text>
+  <text x="30" y="582">+ crear(nombre, correo): long</text>
+  <text x="30" y="598">+ eliminar(id)    impl: ServicioCuentasEnMemoria</text>
+
+  <rect x="390" y="500" width="320" height="110" fill="#f3f3f3" stroke="#333"/>
+  <text x="550" y="520" text-anchor="middle" font-style="italic" font-size="11">«interface» servicio interno</text>
+  <text x="550" y="538" text-anchor="middle" font-weight="bold">ServicioPreferencias</text>
+  <line x1="390" y1="546" x2="710" y2="546" stroke="#333"/>
+  <text x="400" y="566">+ obtener(id): Preferencias</text>
+  <text x="400" y="582">+ crearPorDefecto(id)</text>
+  <text x="400" y="598">impl: ServicioPreferenciasEnMemoria</text>
+
+  <rect x="760" y="500" width="320" height="110" fill="#f3f3f3" stroke="#333"/>
+  <text x="920" y="520" text-anchor="middle" font-style="italic" font-size="11">«interface» servicio interno</text>
+  <text x="920" y="538" text-anchor="middle" font-weight="bold">ServicioActividad</text>
+  <line x1="760" y1="546" x2="1080" y2="546" stroke="#333"/>
+  <text x="770" y="566">+ ultimosAccesos(id): List&lt;String&gt;</text>
+  <text x="770" y="598">impl: ServicioActividadEnMemoria</text>
+
+  <!-- Relaciones -->
+  <line x1="272" y1="120" x2="338" y2="120" stroke="#333" marker-end="url(#abierta)"/>
+  <text x="305" y="112" text-anchor="middle" font-size="11">usa</text>
+
+  <line x1="672" y1="120" x2="738" y2="120" stroke="#333" stroke-dasharray="6,4" marker-end="url(#flecha)"/>
+  <text x="705" y="112" text-anchor="middle" font-size="11">devuelve</text>
+
+  <line x1="505" y1="268" x2="505" y2="187" stroke="#333" stroke-dasharray="6,4" marker-end="url(#triangulo)"/>
+  <text x="515" y="235" font-size="11">implementa</text>
+
+  <line x1="672" y1="340" x2="738" y2="340" stroke="#333" marker-end="url(#abierta)"/>
+  <text x="705" y="332" text-anchor="middle" font-size="11">3 canales</text>
+
+  <line x1="400" y1="412" x2="180" y2="498" stroke="#333" marker-end="url(#abierta)"/>
+  <line x1="505" y1="412" x2="550" y2="498" stroke="#333" marker-end="url(#abierta)"/>
+  <line x1="610" y1="412" x2="920" y2="498" stroke="#333" marker-end="url(#abierta)"/>
+  <text x="300" y="440" font-size="11" transform="rotate(-24 300 440)">coordina</text>
+
+  <text x="20" y="640" font-size="11">Línea punteada = dependencia / realización · línea continua con punta abierta = asociación (uso)</text>
+</svg>
